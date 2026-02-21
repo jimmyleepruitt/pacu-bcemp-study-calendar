@@ -2,14 +2,40 @@ entrypoint = "main.py"
 modules = ["python-3.11"]
 
 [nix]
-channel = "stable-24_05"
-
-[unitTest]
-language = "python3"
-
-[gitHubImport]
-requiredFiles = [".replit", "replit.nix"]
+channel = "stable-24.05"
+packages = ["fontconfig", "freetype", "ftl", "gdk-pixbuf", "ghostscript", "glib", "gobject-introspection", "harfbuzz", "pango", "pkg-config"]
 
 [deployment]
-run = ["python3", "main.py"]
+run = "uvicorn main:app --host=0.0.0.0 --port=8080"
 deploymentTarget = "cloudrun"
+
+[agent]
+expertMode = true
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash -c 'export LD_LIBRARY_PATH=\"/nix/store/wbmcasy1zxk5by5mpdvpjr9yqwlhli3q-pango-1.56.3/lib:/nix/store/7bjjr3xhgnncsnsygi13cxk43kmp54cg-fontconfig-2.16.0-lib/lib:/nix/store/ya598gs89c9nxgnczdcxawj8xjgkdb1x-gdk-pixbuf-2.42.12/lib:/nix/store/p525lzz2m6lhl4jkg9xsyy3xr0q0y5x6-gobject-introspection-1.84.0/lib:$LD_LIBRARY_PATH\" && python main.py'"
+waitForPort = 5000
+
+[[ports]]
+localPort = 5000
+externalPort = 80
